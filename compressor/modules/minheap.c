@@ -3,15 +3,15 @@
 
 #include "minheap.h"
 
-#define INITIAL_MIN_HEAP_CAPACITY 64
+#define MIN_HEAP_CAPACITY 256
 
-MinHeapNode *create_min_heap_node(uint8_t c, uint64_t frequency) {
+MinHeapNode *create_min_heap_node(uint8_t byte, uint64_t frequency) {
     MinHeapNode *min_heap_node = (MinHeapNode *)malloc(sizeof(MinHeapNode));
     if (!min_heap_node) {
         return NULL;
     }
 
-    min_heap_node->c = c;
+    min_heap_node->byte = byte;
     min_heap_node->frequency = frequency;
     min_heap_node->left = NULL;
     min_heap_node->right = NULL;
@@ -44,14 +44,13 @@ MinHeap *create_min_heap() {
         return NULL;
     }
 
-    min_heap->array = (MinHeapNode **)malloc(sizeof(MinHeapNode *) * INITIAL_MIN_HEAP_CAPACITY);
+    min_heap->array = (MinHeapNode **)malloc(sizeof(MinHeapNode *) * MIN_HEAP_CAPACITY);
     if (!min_heap->array) {
         free(min_heap);
         return NULL;
     }
 
     min_heap->length = 0;
-    min_heap->capacity = INITIAL_MIN_HEAP_CAPACITY;
     return min_heap;
 }
 
@@ -121,19 +120,8 @@ MinHeapNode *min_heap_extract_min(MinHeap *min_heap) {
     return to_extract;
 }
 
-void min_heap_print(MinHeap *min_heap) {
-    if (min_heap->length == 0) {
-        return;
-    }
-
-    for (uint64_t i = 0; i < min_heap->length; i++) {
-        MinHeapNode *min_heap_node = min_heap->array[i];
-        printf("[%zu] c:%c freq:%zu\n", i, min_heap_node->c, min_heap_node->frequency);
-    }
-}
-
 void free_min_heap(MinHeap *min_heap) {
-    for (uint64_t i = 0; i < min_heap->length; i++) {
+    for (uint64_t i = 0; i < min_heap->length; i++) {        
         free_min_heap_node(min_heap->array[i]);
     }
 

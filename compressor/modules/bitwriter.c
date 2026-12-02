@@ -21,5 +21,6 @@ void bit_writer_flush(BitWriter *bit_writer) {
         uint8_t byte = (bit_writer->buffer << (8 - bit_writer->length)) & 0xFF;
         fputc(byte, bit_writer->file);
         bit_writer->length = 0;
+        bit_writer->buffer = 0;
     }
 }
