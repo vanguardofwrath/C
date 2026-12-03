@@ -1,8 +1,7 @@
 #include "bitwriter.h"
 
 BitWriter create_bit_writer(FILE *file) {
-    BitWriter bit_writer = {.file = file, .buffer = 0, .length = 0};
-    return bit_writer;
+    return (BitWriter){.file = file, .buffer = 0, .length = 0};
 }
 
 void bit_writer_write(BitWriter *bit_writer, uint64_t bit_code, uint32_t bit_count) {
