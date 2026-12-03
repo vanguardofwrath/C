@@ -13,7 +13,6 @@ typedef struct MinHeapNode {
 typedef struct {
     MinHeapNode **array;
     uint64_t length;
-    uint64_t capacity;
 } MinHeap;
 
 MinHeapNode *create_min_heap_node(uint8_t byte, uint64_t frequency);

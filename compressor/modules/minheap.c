@@ -67,18 +67,6 @@ static uint64_t right_index(uint64_t index) {
 }
 
 void min_heap_insert(MinHeap *min_heap, MinHeapNode *min_heap_node) {
-    if (min_heap->length == min_heap->capacity) {
-        uint64_t new_capacity = min_heap->capacity * 2;
-
-        MinHeapNode **temp = (MinHeapNode **)realloc(min_heap->array, sizeof(MinHeapNode *) * new_capacity);
-        if (!temp) {
-            return;
-        }
-
-        min_heap->array = temp;
-        min_heap->capacity = new_capacity;
-    }
-
     min_heap->array[min_heap->length++] = min_heap_node;
 
     uint64_t index = min_heap->length - 1;
