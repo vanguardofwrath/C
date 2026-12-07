@@ -1,9 +1,6 @@
-#include <stdio.h>
 #include <stdlib.h>
 
 #include "minheap.h"
-
-#define MIN_HEAP_CAPACITY 256
 
 MinHeapNode *create_min_heap_node(uint8_t byte, uint64_t frequency) {
     MinHeapNode *min_heap_node = (MinHeapNode *)malloc(sizeof(MinHeapNode));
@@ -38,18 +35,19 @@ void free_min_heap_node(MinHeapNode *min_heap_node) {
     free(min_heap_node);
 }
 
-MinHeap *create_min_heap() {
+MinHeap *create_min_heap(uint64_t capacity) {
     MinHeap *min_heap = (MinHeap *)malloc(sizeof(MinHeap));
     if (!min_heap) {
         return NULL;
     }
 
-    min_heap->array = (MinHeapNode **)malloc(sizeof(MinHeapNode *) * MIN_HEAP_CAPACITY);
+    min_heap->array = (MinHeapNode **)malloc(sizeof(MinHeapNode *) * capacity);
     if (!min_heap->array) {
         free(min_heap);
         return NULL;
     }
 
+    min_heap->capacity = capacity;
     min_heap->length = 0;
     return min_heap;
 }
@@ -66,7 +64,11 @@ static uint64_t right_index(uint64_t index) {
     return 2 * index + 2; 
 }
 
-void min_heap_insert(MinHeap *min_heap, MinHeapNode *min_heap_node) {
+bool min_heap_insert(MinHeap *min_heap, MinHeapNode *min_heap_node) {
+    if (min_heap->length == min_heap->capacity) {
+        return false;
+    }
+
     min_heap->array[min_heap->length++] = min_heap_node;
 
     uint64_t index = min_heap->length - 1;
@@ -75,6 +77,8 @@ void min_heap_insert(MinHeap *min_heap, MinHeapNode *min_heap_node) {
         swap_min_heap_nodes(&min_heap->array[index], &min_heap->array[parent]);
         index = parent;
     }
+
+    return true;
 }
 
 MinHeapNode *min_heap_extract_min(MinHeap *min_heap) {

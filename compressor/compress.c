@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "common/bitbuffer.h"
 #include "modules/minheap.h"
-#include "modules/bitwriter.h"
 
 #define POSSIBLE_BYTE_VALUES_COUNT 256
 
@@ -21,14 +21,13 @@ int64_t get_file_size(FILE *file) {
     return size;
 }
 
-MinHeapNode *construct_huffman_tree(char *buffer, int64_t size) {
-    // This creates a list capable of storing values 0 through 256 so we can map a byte to a frequency.
+MinHeapNode *construct_huffman_tree(uint8_t *buffer, int64_t size) {
     uint64_t frequency_map[POSSIBLE_BYTE_VALUES_COUNT] = {0};
     for (uint64_t i = 0; i < size; i++) {
         frequency_map[buffer[i]]++;
     }
 
-    MinHeap *min_heap = create_min_heap();
+    MinHeap *min_heap = create_min_heap(POSSIBLE_BYTE_VALUES_COUNT);
     if (!min_heap) {
         return NULL;
     }
@@ -67,39 +66,6 @@ MinHeapNode *construct_huffman_tree(char *buffer, int64_t size) {
     return root;
 }
 
-typedef struct {
-    uint64_t code;
-    uint32_t length;
-} HuffmanCode;
-
-void map_huffman_codes(MinHeapNode *node, uint64_t code, uint32_t length, HuffmanCode *code_map) {
-    if (min_heap_node_is_leaf(node)) {
-        for (int i = 0; i < length; i++) {
-            printf("%d", (code >> i) & 1);
-        }
-        printf("\n");
-        code_map[node->byte].code = code;
-        code_map[node->byte].length = length;
-        return;
-    }
-
-    map_huffman_codes(node->left, code << 1, length + 1, code_map);
-    map_huffman_codes(node->right, (code << 1) | 1, length + 1, code_map);
-}
-
-void write_huffman_header(MinHeapNode *node, BitWriter *bit_writer) {
-    if (min_heap_node_is_leaf(node)) {
-        bit_writer_write(bit_writer, 1, 1);
-        bit_writer_write(bit_writer, node->byte, 8);
-        return;
-    }
-
-    bit_writer_write(bit_writer, 0, 1);
-
-    write_huffman_header(node->left, bit_writer);
-    write_huffman_header(node->right, bit_writer);
-}
-
 int main(int argc, char **argv)
 {
     if (argc != 2) {
@@ -122,7 +88,7 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    char *buffer = malloc(size);
+    uint8_t *buffer = malloc(size);
     if (!buffer) {
         printf("Failed to allocated memory for buffer!");
         fclose(to_compress);
@@ -138,37 +104,20 @@ int main(int argc, char **argv)
 
     fclose(to_compress);
 
-    MinHeapNode *huffman_tree = construct_huffman_tree(buffer, size);
-    if (!huffman_tree) {
+    MinHeapNode *root = construct_huffman_tree(buffer, size);
+    if (!root) {
         printf("Failed to generate huffman tree!");
         free(buffer);
         return EXIT_FAILURE;
     }
 
-    HuffmanCode code_map[POSSIBLE_BYTE_VALUES_COUNT] = {0};
-    map_huffman_codes(huffman_tree, 0, 0, code_map);
+    BitBuffer bit_buffer = create_bit_buffer();
+    bit_buffer_push_bit(&bit_buffer, 1);
 
-    FILE *compressed_file = fopen("compressed.bin", "wb");
-    if (!compressed_file) {
-        printf("Failed to create compressed file!");
-        free_min_heap_node(huffman_tree);
-        free(buffer);
-        return EXIT_FAILURE;
-    }
-    
-    BitWriter bit_writer = create_bit_writer(compressed_file);
+    bit_buffer_print(&bit_buffer);
 
-    write_huffman_header(huffman_tree, &bit_writer);
-
-    for (uint64_t i = 0; i < size; i++) {
-        HuffmanCode prefix_code = code_map[buffer[i]];
-        bit_writer_write(&bit_writer, prefix_code.code, prefix_code.length);
-    }
-
-    bit_writer_flush(&bit_writer);
-    fclose(compressed_file);
-
-    free_min_heap_node(huffman_tree);
+    free_min_heap_node(root);
     free(buffer);
+
     return EXIT_SUCCESS;
 }
