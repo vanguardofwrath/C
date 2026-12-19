@@ -78,7 +78,7 @@ double double_stack_peek(DoubleStack *stack)
     return stack->items[stack->head];
 }
 
-void double_stack_free(DoubleStack *stack)
+void free_double_stack(DoubleStack *stack)
 {
     free(stack->items);
     free(stack);
@@ -158,7 +158,7 @@ int char_stack_peek(CharStack *stack)
     return stack->items[stack->head];
 }
 
-void char_stack_free(CharStack *stack)
+void free_char_stack(CharStack *stack)
 {
     free(stack->items);
     free(stack);

@@ -6,14 +6,15 @@
 #include <stdbool.h>
 #include <string.h>
 
-#include "common/bitbuffer.h"
+#include "../common/bitbuffer.h"
 #include "modules/minheap.h"
 
 #define POSSIBLE_BYTE_VALUES_COUNT 256
+#define MAX_HUFFMAN_CODE_LENGTH 255
 
 int64_t get_file_size(FILE *file) {
     if (fseeko(file, 0, SEEK_END) == -1) {
-        return 0;
+        return -1;
     }
 
     int64_t size = ftello(file);
@@ -52,6 +53,9 @@ MinHeapNode *construct_huffman_tree(uint8_t *buffer, int64_t size) {
 
         MinHeapNode *merged = create_min_heap_node('\0', node1->frequency + node2->frequency);
         if (!merged) {
+            free_min_heap_node(node1);
+            free_min_heap_node(node2);
+
             free_min_heap(min_heap);
             return NULL;
         }
@@ -66,6 +70,20 @@ MinHeapNode *construct_huffman_tree(uint8_t *buffer, int64_t size) {
     return root;
 }
 
+void map_huffman_codes(MinHeapNode *node, BitBuffer *code_buffer, uint8_t depth, BitBufferArray *code_map) {
+    if (min_heap_node_is_leaf(node)) {        
+        BitBuffer *bit_buffer = bit_buffer_array_get(code_map, node->byte);
+        bit_buffer_copy(code_buffer, bit_buffer);
+        return;
+    }
+
+    bit_buffer_set_bit(code_buffer, depth, 0);
+    map_huffman_codes(node->left, code_buffer, depth + 1, code_map);
+
+    bit_buffer_set_bit(code_buffer, depth, 1);
+    map_huffman_codes(node->right, code_buffer, depth + 1, code_map);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) {
@@ -75,34 +93,40 @@ int main(int argc, char **argv)
 
     const char *path_to_file = argv[1];
 
-    FILE *to_compress = fopen(path_to_file, "rb");
-    if (!to_compress) {
+    FILE *file = fopen(path_to_file, "rb");
+    if (!file) {
         printf("Failed to open file!\n");
         return EXIT_FAILURE;
     }
 
-    int64_t size = get_file_size(to_compress);
-    if (size == 0) {
+    int64_t size = get_file_size(file);
+    if (size == -1) {
         printf("Failed to get file size!\n");
-        fclose(to_compress);
+        fclose(file);
+        return EXIT_FAILURE;
+    }
+
+    if (size == 0) {
+        printf("File is 0 bytes large! Nothing to compress!\n");
+        fclose(file);
         return EXIT_FAILURE;
     }
 
     uint8_t *buffer = malloc(size);
     if (!buffer) {
         printf("Failed to allocated memory for buffer!");
-        fclose(to_compress);
+        fclose(file);
         return EXIT_FAILURE;
     }
 
-    if(fread(buffer, 1, size, to_compress) < size) {
+    if(fread(buffer, 1, size, file) < size) {
         printf("Failed to read file!");
         free(buffer);
-        fclose(to_compress);
+        fclose(file);
         return EXIT_FAILURE;
     }
 
-    fclose(to_compress);
+    fclose(file);
 
     MinHeapNode *root = construct_huffman_tree(buffer, size);
     if (!root) {
@@ -111,11 +135,27 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    BitBuffer bit_buffer = create_bit_buffer();
-    bit_buffer_push_bit(&bit_buffer, 1);
+    BitBufferArray code_map = create_bit_buffer_array(POSSIBLE_BYTE_VALUES_COUNT);
+    {
+        BitBuffer code_buffer = create_bit_buffer();
+        map_huffman_codes(root, &code_buffer, 0, &code_map);
+        free_bit_buffer(&code_buffer);
+    }
 
-    bit_buffer_print(&bit_buffer);
+    FILE *compressed = fopen("compressed.bin", "wb");
+    if (!compressed) {
+        free_min_heap_node(root);
+        free(buffer);
+        return EXIT_FAILURE;
+    }
 
+    for (int i = 0; i < size; i++) {
+        BitBuffer *code = bit_buffer_array_get(&code_map, buffer[i]);
+        bit_buffer_write(code, compressed);
+    }
+
+    fclose(compressed);
+    free_bit_buffer_array(&code_map);
     free_min_heap_node(root);
     free(buffer);
 

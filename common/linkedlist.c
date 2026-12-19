@@ -107,7 +107,7 @@ void *linked_list_peek_front(ListNode *head) {
     return head->value;
 }
 
-void linked_list_free(ListNode **head, void (*destroy_function)(void *value))
+void free_linked_list(ListNode **head, void (*destroy_function)(void *value))
 {
     while (*head)
     {

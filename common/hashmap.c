@@ -272,11 +272,11 @@ double hash_map_get_load_factor(HashMap *hash_map) {
     return (double)hash_map->item_count / hash_map->capacity;
 }
 
-void hash_map_free(HashMap *hash_map)
+void free_hash_map(HashMap *hash_map)
 {
     for (uint64_t i = 0; i < hash_map->capacity; i++)
     {
-        linked_list_free(&hash_map->buckets[i], (void *)free_item);
+        free_linked_list(&hash_map->buckets[i], (void *)free_item);
     }
 
     free(hash_map->buckets);

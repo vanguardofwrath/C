@@ -51,7 +51,7 @@ double calculate_expression(const char *source)
     StringList *operator_stack = create_string_list(expression->length);
     if (!operator_stack)
     {
-        string_free(expression);
+        free_string(expression);
         printf("Error: Failed to create operator stack.\n");
         return 0;
     }
@@ -59,8 +59,8 @@ double calculate_expression(const char *source)
     DoubleStack *evalution_stack = create_double_stack(expression->length);
     if (!evalution_stack)
     {
-        string_free(expression);
-        string_list_free(operator_stack);
+        free_string(expression);
+        free_string_list(operator_stack);
         printf("Error: Failed to create evaluation stack.\n");
         return 0;
     }
@@ -68,9 +68,9 @@ double calculate_expression(const char *source)
     StringList *output_list = create_string_list(expression->length);
     if (!output_list)
     {
-        string_free(expression);
-        string_list_free(operator_stack);
-        double_stack_free(evalution_stack);
+        free_string(expression);
+        free_string_list(operator_stack);
+        free_double_stack(evalution_stack);
         printf("Error: Failed to create output queue.\n");
         return 0;
     }
@@ -78,10 +78,10 @@ double calculate_expression(const char *source)
     StringList *token_list = string_regex_match_all(expression, TOKENIZATION_REGEX_PATTERN);
     if (!token_list)
     {
-        string_free(expression);
-        string_list_free(operator_stack);
-        double_stack_free(evalution_stack);
-        string_list_free(output_list);
+        free_string(expression);
+        free_string_list(operator_stack);
+        free_double_stack(evalution_stack);
+        free_string_list(output_list);
         printf("Error: Failed to tokenize the expression.\n");
         return 0;
     }
@@ -121,7 +121,7 @@ double calculate_expression(const char *source)
             }
 
             String *left_parentheses = string_list_pop(operator_stack);
-            string_free(left_parentheses);
+            free_string(left_parentheses);
         }
     }
 
@@ -172,11 +172,11 @@ double calculate_expression(const char *source)
 
     double final_result = double_stack_peek(evalution_stack);
 
-    string_free(expression);
-    string_list_free(operator_stack);
-    double_stack_free(evalution_stack);
-    string_list_free(output_list);
-    string_list_free(token_list);
+    free_string(expression);
+    free_string_list(operator_stack);
+    free_double_stack(evalution_stack);
+    free_string_list(output_list);
+    free_string_list(token_list);
 
     return final_result;
 }

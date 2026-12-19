@@ -25,7 +25,7 @@ bool double_stack_is_full(DoubleStack *stack);
 void double_stack_push(DoubleStack *stack, double value);
 double double_stack_pop(DoubleStack *stack);
 double double_stack_peek(DoubleStack *stack);
-void double_stack_free(DoubleStack *stack);
+void free_double_stack(DoubleStack *stack);
 
 CharStack *create_char_stack(uint64_t capacity);
 uint64_t char_stack_count(CharStack *stack);
@@ -34,6 +34,6 @@ bool char_stack_is_full(CharStack *stack);
 void char_stack_push(CharStack *stack, char value);
 int char_stack_pop(CharStack *stack);
 int char_stack_peek(CharStack *stack);
-void char_stack_free(CharStack *stack);
+void free_char_stack(CharStack *stack);
 
 #endif

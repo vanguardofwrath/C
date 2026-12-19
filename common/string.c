@@ -102,7 +102,7 @@ bool string_is_number(String *string)
     return (endptr != string->data && *endptr == '\0');
 }
 
-void string_free(String *string)
+void free_string(String *string)
 {
     free(string->data);
     free(string);
@@ -191,11 +191,11 @@ void string_list_reverse(StringList *string_list)
     }
 }
 
-void string_list_free(StringList *string_list)
+void free_string_list(StringList *string_list)
 {
     for (uint64_t i = 0; i < string_list->length; i++)
     {
-        string_free(string_list->strings[i]);
+        free_string(string_list->strings[i]);
     }
 
     free(string_list->strings);
@@ -265,7 +265,7 @@ StringList *string_regex_match_all(String *string, const char *pattern)
     regex_t regex;
     if (regcomp(&regex, pattern, REG_EXTENDED))
     {
-        string_list_free(matches);
+        free_string_list(matches);
         return NULL;
     }
 
@@ -282,7 +282,7 @@ StringList *string_regex_match_all(String *string, const char *pattern)
         char *matched_string = malloc((match_length + 1) * sizeof(char));
         if (!matched_string)
         {
-            string_list_free(matches);
+            free_string_list(matches);
             regfree(&regex);
             return NULL;
         }

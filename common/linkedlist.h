@@ -13,6 +13,6 @@ void *linked_list_peek(ListNode *head);
 void linked_list_push_front(ListNode **head, void *value);
 void *linked_list_pop_front(ListNode **head);
 void *linked_list_peek_front(ListNode *head);
-void linked_list_free(ListNode **head, void (*destroy_function)(void *value));
+void free_linked_list(ListNode **head, void (*destroy_function)(void *value));
 
 #endif

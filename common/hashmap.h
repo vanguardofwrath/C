@@ -64,6 +64,6 @@ bool hash_map_get_string(HashMap *hash_map, ItemKey key, char **out);
 void hash_map_remove(HashMap *hash_map, ItemKey key);
 void hash_map_resize(HashMap *hash_map);
 double hash_map_get_load_factor(HashMap *hash_map);
-void hash_map_free(HashMap *hash_map);
+void free_hash_map(HashMap *hash_map);
 
 #endif
