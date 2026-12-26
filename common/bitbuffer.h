@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#define BIT_BUFFER_CAPACITY 255;
+
 typedef struct {
     uint8_t *data;
     uint64_t size;
